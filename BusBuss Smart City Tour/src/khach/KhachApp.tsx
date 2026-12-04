@@ -12,7 +12,7 @@ import TrangChu from './trang/TrangChu'
 import { BangOffline, ChonNgonNgu } from './thanh-phan/chung'
 import { Footer, Header } from './thanh-phan/KhungTrang'
 
-function ManHinhQuetQr() {
+function ManHinhQuetQr({ onTruyCap }: { onTruyCap: () => void }) {
   const macDinh = `${window.location.origin}/?qr=1`
   const [diaChiQr, setDiaChiQr] = useState(macDinh)
   const [sanSangHienThi, setSanSangHienThi] = useState(false)
@@ -62,6 +62,11 @@ function ManHinhQuetQr() {
           </div>
         )}
       </div>
+      <div className="truy-cap-desktop">
+        <button type="button" className="nut-truy-cap-he-thong" onClick={onTruyCap}>
+          Truy cập hệ thống
+        </button>
+      </div>
     </div>
   </div>
 }
@@ -69,7 +74,7 @@ function ManHinhQuetQr() {
 function Khung() {
   const { duongDan } = useDieuHuong()
   const { ma, daChon } = useNgonNgu()
-  const [daQuetQrState] = useState(() => {
+  const [daQuetQrState, setDaQuetQrState] = useState(() => {
     const maQrTuUrl = layMaQrTuUrl()
     if (maQrTuUrl) {
       moKhoaTabSauKhiQuetQr(daChon ? ma : null)
@@ -78,7 +83,12 @@ function Khung() {
     return daQuetQr()
   })
 
-  if (!daQuetQrState) return <ManHinhQuetQr />
+  const truyCapHeThong = () => {
+    moKhoaTabSauKhiQuetQr(daChon ? ma : null)
+    setDaQuetQrState(true)
+  }
+
+  if (!daQuetQrState) return <ManHinhQuetQr onTruyCap={truyCapHeThong} />
   // lần đầu vào ứng dụng khách phải chọn ngôn ngữ trước, sau đó mọi nội dung dùng ngôn ngữ đó
   if (!daChon) return <ChonNgonNgu />
 

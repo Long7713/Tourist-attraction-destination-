@@ -42,3 +42,10 @@
 /* nhãn dài ở các ngôn ngữ như tiếng Nga không được đè lên chữ bên cạnh */
 .language-bar > div > span > small, .language-bar > label > span > small { display: block; white-space: nowrap; }
 .language-bar > div > span > strong { display: block; }
+
+.truy-cap-desktop { margin-top: 20px; display: flex; justify-content: center; }
+.nut-truy-cap-he-thong { background: var(--orange); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.nut-truy-cap-he-thong:hover { background: var(--orange-dark); }
+@media (max-width: 767px) {
+  .truy-cap-desktop { display: none; }
+}
