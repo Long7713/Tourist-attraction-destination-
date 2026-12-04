@@ -4,6 +4,8 @@ const KHOA_PHIEN = 'busbuss-phien'
 const KHOA_LUOT = 'busbuss-luot'
 const KHOA_HANG_DOI = 'busbuss-hang-doi'
 const KHOA_DA_QUET_QR = 'busbuss-da-quet-qr'
+const KHOA_HET_HAN_QR = 'busbuss-qr-het-han'
+export const THOI_HAN_PHIEN_QR_MS = 60 * 1000
 
 type LuotTruyCap = { ma_su_kien: string; ma_phien: string; ma_ngon_ngu: string | null; thoi_gian: string }
 type LuotNghe = { ma_su_kien: string; ma_su_kien_truy_cap: string; diem_slug: string; ma_ngon_ngu: string; thoi_gian: string }
@@ -39,14 +41,43 @@ function maPhien(): string {
 const docHangDoi = () => doc<HangDoi>(localStorage, KHOA_HANG_DOI, { truy_cap: [], nghe: [] })
 const ghiHangDoi = (h: HangDoi) => ghi(localStorage, KHOA_HANG_DOI, h)
 
-// kiểm tra tab hiện tại đã quét mã QR hợp lệ hay chưa (gắn chặt với cả window.name và sessionStorage của riêng tab này)
+// xóa thông tin phiên QR hiện tại để yêu cầu quét lại mã QR
+export function xoaPhienQr() {
+  try {
+    sessionStorage.removeItem(KHOA_DA_QUET_QR)
+    sessionStorage.removeItem(KHOA_HET_HAN_QR)
+    sessionStorage.removeItem(KHOA_LUOT)
+    window.name = ''
+  } catch { /* bỏ qua */ }
+}
+
+// tính thời gian còn lại (ms) của phiên QR 1 phút trên tab hiện tại
+export function thoiGianConLaiQrMs(): number {
+  try {
+    if (
+      !window.name ||
+      !window.name.startsWith('busbuss-tab-') ||
+      sessionStorage.getItem(KHOA_DA_QUET_QR) !== window.name
+    ) {
+      return 0
+    }
+    const hetHan = Number(sessionStorage.getItem(KHOA_HET_HAN_QR) || 0)
+    if (!Number.isFinite(hetHan) || hetHan <= 0) return 0
+    return Math.max(0, hetHan - Date.now())
+  } catch {
+    return 0
+  }
+}
+
+// kiểm tra tab hiện tại đã quét mã QR hợp lệ hay chưa (gắn chặt với cả window.name, sessionStorage và hạn 1 phút)
 export function daQuetQr(): boolean {
   try {
-    return Boolean(
-      window.name &&
-      window.name.startsWith('busbuss-tab-') &&
-      sessionStorage.getItem(KHOA_DA_QUET_QR) === window.name
-    )
+    const conLai = thoiGianConLaiQrMs()
+    if (conLai > 0) return true
+    if (window.name && window.name.startsWith('busbuss-tab-')) {
+      xoaPhienQr()
+    }
+    return false
   } catch {
     return false
   }
@@ -58,6 +89,7 @@ export function moKhoaTabSauKhiQuetQr(maNgonNgu: string | null) {
   try {
     window.name = idTab
     sessionStorage.setItem(KHOA_DA_QUET_QR, idTab)
+    sessionStorage.setItem(KHOA_HET_HAN_QR, String(Date.now() + THOI_HAN_PHIEN_QR_MS))
     sessionStorage.removeItem(KHOA_LUOT)
   } catch { /* bỏ qua */ }
   khoiDongLuotTruyCap(maNgonNgu)

@@ -46,6 +46,8 @@
 .truy-cap-desktop { margin-top: 20px; display: flex; justify-content: center; }
 .nut-truy-cap-he-thong { background: var(--orange); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
 .nut-truy-cap-he-thong:hover { background: var(--orange-dark); }
+.thong-bao-het-phien { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; margin: 12px 0 0; font-size: 13px; font-weight: 600; }
+.dem-nguoc-phien { position: fixed; right: 12px; bottom: 12px; z-index: 200; background: rgba(15, 23, 42, 0.85); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
 @media (max-width: 767px) {
   .truy-cap-desktop { display: none; }
 }
