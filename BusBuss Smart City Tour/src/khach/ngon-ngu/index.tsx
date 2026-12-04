@@ -7,10 +7,11 @@ import { ru } from './ru'
 import { vi, type KhoaDich, type TuDien } from './vi'
 import { zh } from './zh'
 import { ja } from './ja'
+import { fr } from './fr'
 
-export type MaNgonNgu = 'vi' | 'en' | 'es' | 'ko' | 'zh' | 'ru' | 'ja'
+export type MaNgonNgu = 'vi' | 'en' | 'es' | 'ko' | 'zh' | 'ru' | 'ja' | 'fr'
 
-// danh sách 6 ngôn ngữ cố định, ten là tên viết bằng chính ngôn ngữ đó, giongDoc dùng cho trình đọc của trình duyệt
+// danh sách các ngôn ngữ giao diện cố định, ten là tên viết bằng chính ngôn ngữ đó, giongDoc dùng cho trình đọc của trình duyệt
 export const DANH_SACH_NGON_NGU: { ma: MaNgonNgu; ten: string; giongDoc: string }[] = [
   { ma: 'vi', ten: 'Tiếng Việt', giongDoc: 'vi-VN' },
   { ma: 'en', ten: 'English', giongDoc: 'en-US' },
@@ -19,9 +20,10 @@ export const DANH_SACH_NGON_NGU: { ma: MaNgonNgu; ten: string; giongDoc: string 
   { ma: 'zh', ten: '中文', giongDoc: 'zh-CN' },
   { ma: 'ru', ten: 'Русский', giongDoc: 'ru-RU' },
   { ma: 'ja', ten: '日本語', giongDoc: 'ja-JP' },
+  { ma: 'fr', ten: 'Français', giongDoc: 'fr-FR' },
 ]
 
-const TU_DIEN: Record<MaNgonNgu, TuDien> = { vi: vi as TuDien, en, es, ko, zh, ru, ja }
+const TU_DIEN: Record<MaNgonNgu, TuDien> = { vi: vi as TuDien, en, es, ko, zh, ru, ja, fr }
 const KHOA_LUU = 'busbuss-language'
 
 const laMaHopLe = (v: string | null): v is MaNgonNgu => !!v && v in TU_DIEN

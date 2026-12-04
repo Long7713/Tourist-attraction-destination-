@@ -1,4 +1,4 @@
-"""Nạp dữ liệu mẫu: 6 ngôn ngữ, 6 điểm ở trung tâm TP.HCM, cài đặt hệ thống.
+"""Nạp dữ liệu mẫu: 8 ngôn ngữ, 6 điểm ở trung tâm TP.HCM, tài khoản admin mặc định.
 
 Chạy từ thư mục backend:  python -m scripts.nap_du_lieu_mau
 Nếu dùng MySQL hãy tạo database bằng database/thuyetminh_v2.sql trước, hoặc để script tự tạo bảng.
@@ -6,6 +6,8 @@ Nếu dùng MySQL hãy tạo database bằng database/thuyetminh_v2.sql trước
 from sqlalchemy import select
 
 from app import models
+from app.bao_mat import bam_mat_khau
+from app.config import TEN_DANG_NHAP_ADMIN, cau_hinh
 from app.database import Base, PhienLamViec, engine
 from scripts.noi_dung_mau import NOI_DUNG_MAU as NOI_DUNG
 
@@ -17,6 +19,7 @@ NGON_NGU = [
     ("zh", "中文", "Tiếng Trung", "zh-CN", 5, False),
     ("ru", "Русский", "Tiếng Nga", "ru-RU", 6, False),
     ("ja", "日本語", "Tiếng Nhật", "ja-JP", 7, False),
+    ("fr", "Français", "Tiếng Pháp", "fr-FR", 8, False),
 ]
 
 # slug, tên nội bộ, vĩ độ, kinh độ, bán kính, thứ tự
@@ -33,14 +36,25 @@ DIEM = [
 def nap() -> None:
     Base.metadata.create_all(engine)
     with PhienLamViec() as phien:
-        if phien.scalar(select(models.NgonNgu).limit(1)):
-            print("Đã có dữ liệu, bỏ qua (xóa dữ liệu cũ nếu muốn nạp lại).")
-            return
-        for ma, ban_ngu, tieng_viet, giong, thu_tu, mac_dinh in NGON_NGU:
-            phien.add(models.NgonNgu(
-                ma_ngon_ngu=ma, ten_ban_ngu=ban_ngu, ten_tieng_viet=tieng_viet,
-                ma_giong_doc=giong, thu_tu=thu_tu, la_mac_dinh=mac_dinh,
+        if not phien.scalar(select(models.TaiKhoanAdmin).limit(1)):
+            phien.add(models.TaiKhoanAdmin(
+                ten_dang_nhap=TEN_DANG_NHAP_ADMIN,
+                mat_khau=bam_mat_khau(cau_hinh.mat_khau_admin),
+                ho_ten="Quản trị viên",
+                vai_tro="admin",
+                dang_dung=True,
             ))
+        da_co_du_lieu = phien.scalar(select(models.NgonNgu).limit(1)) is not None
+        for ma, ban_ngu, tieng_viet, giong, thu_tu, mac_dinh in NGON_NGU:
+            if phien.get(models.NgonNgu, ma) is None:
+                phien.add(models.NgonNgu(
+                    ma_ngon_ngu=ma, ten_ban_ngu=ban_ngu, ten_tieng_viet=tieng_viet,
+                    ma_giong_doc=giong, thu_tu=thu_tu, la_mac_dinh=mac_dinh,
+                ))
+        if da_co_du_lieu:
+            phien.commit()
+            print("Đã có dữ liệu, chỉ bổ sung ngôn ngữ/tài khoản còn thiếu (nếu có).")
+            return
         phien.flush()
         for slug, ten, vi_do, kinh_do, ban_kinh, thu_tu in DIEM:
             diem = models.DiemThamQuan(

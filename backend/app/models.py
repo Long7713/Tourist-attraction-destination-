@@ -105,3 +105,17 @@ class LichSuNghe(Base):
     diem_id: Mapped[int] = mapped_column(ForeignKey("diem_tham_quan.id"))
     ma_ngon_ngu: Mapped[str] = mapped_column(ForeignKey("ngon_ngu.ma_ngon_ngu"))
     thoi_gian_nghe: Mapped[datetime] = mapped_column(DateTime)
+
+
+class TaiKhoanAdmin(Base):
+    # tài khoản đăng nhập trang quản trị
+    __tablename__ = "tai_khoan_admin"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ten_dang_nhap: Mapped[str] = mapped_column(String(50), unique=True)
+    mat_khau: Mapped[str] = mapped_column(String(255))
+    ho_ten: Mapped[str] = mapped_column(String(100), default="Quản trị viên")
+    vai_tro: Mapped[str] = mapped_column(String(30), default="admin")
+    dang_dung: Mapped[bool] = mapped_column(Boolean, default=True)
+    ngay_tao: Mapped[datetime] = mapped_column(DateTime, default=gio_viet_nam)
+    ngay_cap_nhat: Mapped[datetime] = mapped_column(DateTime, default=gio_viet_nam, onupdate=gio_viet_nam)

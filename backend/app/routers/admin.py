@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.bao_mat import kiem_tra_dang_nhap, tao_token_admin, yeu_cau_admin
+from app.bao_mat import tao_token_admin, xac_thuc_tai_khoan_admin, yeu_cau_admin
 from app.config import MA_NGON_NGU_MAC_DINH
 from app.database import lay_phien_csdl
 from app.models import DiemThamQuan, LuotTruyCap, NgonNgu, NoiDungDiem
@@ -34,12 +34,17 @@ def _kiem_tra_ngon_ngu(phien: Session, ma_ngon_ngu: str) -> None:
         raise HTTPException(404, "Ngôn ngữ không được hỗ trợ")
 
 
-# chức năng đăng nhập admin bằng tài khoản cố định trong code
+# chức năng đăng nhập admin bằng tài khoản lưu trong bảng tai_khoan_admin
 @router.post("/dang-nhap")
-def dang_nhap(du_lieu: DangNhap):
-    if not kiem_tra_dang_nhap(du_lieu.ten_dang_nhap, du_lieu.mat_khau):
+def dang_nhap(du_lieu: DangNhap, phien: Session = Depends(lay_phien_csdl)):
+    tai_khoan = xac_thuc_tai_khoan_admin(phien, du_lieu.ten_dang_nhap, du_lieu.mat_khau)
+    if tai_khoan is None:
         raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu")
-    return {"token": tao_token_admin(), "ho_ten": "Quản trị viên", "vai_tro": "admin"}
+    return {
+        "token": tao_token_admin(tai_khoan.ten_dang_nhap, tai_khoan.vai_tro),
+        "ho_ten": tai_khoan.ho_ten,
+        "vai_tro": tai_khoan.vai_tro,
+    }
 
 
 # chức năng dashboard thống kê lượt truy cập theo tháng

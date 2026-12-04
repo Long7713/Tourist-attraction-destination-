@@ -14,7 +14,7 @@ KHUNG_BAN_DO = {
     "ban_do_vi_do_nam": 10.30, "ban_do_vi_do_bac": 11.20, "ban_do_kinh_do_tay": 106.30, "ban_do_kinh_do_dong": 107.10,
 }
 
-# tài khoản admin cố định trong code, không dùng bảng trong database
+# tài khoản admin mặc định dùng khi khởi tạo dữ liệu mẫu vào bảng tai_khoan_admin
 TEN_DANG_NHAP_ADMIN = "admin"
 
 # ngôn ngữ mặc định, dùng làm bản gốc để dịch và làm phương án dự phòng khi thiếu bản dịch
@@ -27,7 +27,7 @@ class CauHinh(BaseSettings):
     database_url: str = "mysql+pymysql://root:@localhost:3306/thuyet_minh?charset=utf8mb4"
     khoa_bi_mat: str = "doi-khoa-nay-khi-trien-khai"
     thoi_han_token_gio: int = 12
-    # mật khẩu admin cố định là 123, muốn đổi thì đặt MAT_KHAU_ADMIN trong file .env
+    # mật khẩu khởi tạo mặc định cho admin trong dữ liệu mẫu, muốn đổi khi seed thì đặt MAT_KHAU_ADMIN trong file .env
     mat_khau_admin: str = "123"
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8443"]
     # mô hình Whisper nhận diện giọng nói: tiny/base nhanh, small chính xác hơn với tiếng Việt

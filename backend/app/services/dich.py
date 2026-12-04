@@ -7,9 +7,9 @@ import urllib.request
 from app.config import MA_NGON_NGU_MAC_DINH
 
 # mã ngôn ngữ của hệ thống sang mã của dịch vụ dịch
-MA_DICH = {"vi": "vi", "en": "en", "es": "es", "ko": "ko", "zh": "zh-CN", "ru": "ru","ja": "ja"}
+MA_DICH = {"vi": "vi", "en": "en", "es": "es", "ko": "ko", "zh": "zh-CN", "ru": "ru", "ja": "ja", "fr": "fr"}
 # mã ngôn ngữ của dịch vụ dự phòng MyMemory
-MA_DICH_DU_PHONG = {"vi": "vi-VN", "en": "en-GB", "es": "es-ES", "ko": "ko-KR", "zh": "zh-CN", "ru": "ru-RU", "ja": "ja-JP"}
+MA_DICH_DU_PHONG = {"vi": "vi-VN", "en": "en-GB", "es": "es-ES", "ko": "ko-KR", "zh": "zh-CN", "ru": "ru-RU", "ja": "ja-JP", "fr": "fr-FR"}
 DO_DAI_TOI_DA_DU_PHONG = 450
 
 # dải ký tự đặc trưng giúp nhận ra ngôn ngữ ngay lập tức, không cần gọi dịch vụ ngoài
@@ -18,9 +18,10 @@ _HANGUL = re.compile(r"[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]")
 _HAN = re.compile(r"[\u4e00-\u9fff]")
 _CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 _KY_TU_TIENG_VIET = re.compile(
-    "[ăâđêôơưĂÂĐÊÔƠƯảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỳỷỹỵ"
+    "[ăđơưĂĐƠƯảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉĩịỏõọốồổỗộớờởỡợủũụứừửữựỳỷỹỵ"
     "ẢÃẠẮẰẲẴẶẤẦẨẪẬẺẼẸẾỀỂỄỆỈĨỊỎÕỌỐỒỔỖỘỚỜỞỠỢỦŨỤỨỪỬỮỰỲỶỸỴ]"
 )
+_KY_TU_TIENG_PHAP = re.compile(r"[çÇœŒæÆîÎïÏûÛëË]")
 _KY_TU_TIENG_TAY_BAN_NHA = re.compile(r"[ñÑ¿¡]")
 
 
@@ -60,8 +61,8 @@ def phat_hien_va_dich_gtx(van_ban: str, ma_dich_sang: str, ma_nguon: str = "auto
 
 
 def nhan_dien_ngon_ngu_van_ban(van_ban: str) -> str:
-    # xác định văn bản thuộc ngôn ngữ nào trong 6 ngôn ngữ của hệ thống
-    # ký tự đặc trưng (Hàn, Hán, Cyrillic, dấu tiếng Việt) cho kết quả chắc chắn nên kiểm tra trước
+    # xác định văn bản thuộc ngôn ngữ nào trong các ngôn ngữ hỗ trợ của hệ thống
+    # ký tự đặc trưng (Nhật, Hàn, Hán, Cyrillic, dấu tiếng Việt, ký tự riêng tiếng Pháp) cho kết quả chắc chắn nên kiểm tra trước
     if _KANA.search(van_ban):
         return "ja"
     if _HANGUL.search(van_ban):
@@ -72,14 +73,20 @@ def nhan_dien_ngon_ngu_van_ban(van_ban: str) -> str:
         return "ru"
     if _KY_TU_TIENG_VIET.search(van_ban):
         return "vi"
-    # chữ Latin không dấu (tiếng Anh, Tây Ban Nha hoặc tiếng Việt không dấu) nhờ dịch vụ nhận diện
+    if _KY_TU_TIENG_PHAP.search(van_ban):
+        return "fr"
+    # chữ Latin (tiếng Anh, Pháp, Tây Ban Nha hoặc tiếng Việt ít dấu) nhờ dịch vụ nhận diện
     try:
         ma_phat_hien = phat_hien_va_dich_gtx(van_ban, "en", "auto")[0]
         if ma_phat_hien in MA_DICH:
             return ma_phat_hien
     except Exception:
         pass
-    return "es" if _KY_TU_TIENG_TAY_BAN_NHA.search(van_ban) else "en"
+    if _KY_TU_TIENG_TAY_BAN_NHA.search(van_ban):
+        return "es"
+    if re.search(r"[âêôÂÊÔ]", van_ban):
+        return "vi"
+    return "en"
 
 
 def dich_van_ban(van_ban: str, ma_dich_sang: str, ma_nguon: str = MA_NGON_NGU_MAC_DINH) -> str:

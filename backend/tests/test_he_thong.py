@@ -47,7 +47,7 @@ def test_gio_khach_khong_hop_le_duoc_thay_bang_gio_server():
 
 def test_danh_sach_ngon_ngu_du_6(may_khach):
     ma = [n["ma"] for n in may_khach.get("/api/ngon-ngu").json()]
-    assert ma == ["vi", "en", "es", "ko", "zh", "ru", "ja"]
+    assert ma == ["vi", "en", "es", "ko", "zh", "ru", "ja", "fr"]
 
 
 def test_diem_theo_ngon_ngu_va_du_phong_tieng_viet(may_khach):
@@ -129,13 +129,39 @@ def test_thong_tin_qr_tra_ve_dia_chi_co_tham_so_qr(may_khach, monkeypatch):
 
 
 def test_api_admin_can_dang_nhap(may_khach):
+    from sqlalchemy import select
+
+    from app.database import PhienLamViec
+    from app.models import TaiKhoanAdmin
+
     assert may_khach.get("/api/admin/dashboard").status_code == 401
     assert may_khach.get("/api/admin/dashboard", headers={"Authorization": "Bearer gia-mao"}).status_code == 401
     sai = may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "admin", "mat_khau": "sai-sai-sai"})
     assert sai.status_code == 401
     # đúng mật khẩu nhưng sai tên đăng nhập cũng bị từ chối, đúng cả hai thì vào được
     assert may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "khac", "mat_khau": "123"}).status_code == 401
-    assert may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "admin", "mat_khau": "123"}).status_code == 200
+    thanh_cong = may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "admin", "mat_khau": "123"})
+    assert thanh_cong.status_code == 200
+    assert thanh_cong.json()["ho_ten"] == "Quản trị viên"
+
+    # kiểm tra dữ liệu đăng nhập thực tế đọc từ bảng tai_khoan_admin (hỗ trợ SHA-256, mật khẩu thường và trạng thái khóa)
+    with PhienLamViec() as phien:
+        tk = phien.scalar(select(TaiKhoanAdmin).where(TaiKhoanAdmin.ten_dang_nhap == "admin"))
+        assert tk is not None and tk.mat_khau != "123" and len(tk.mat_khau) == 64
+        tk.ho_ten = "Admin DB"
+        phien.add(TaiKhoanAdmin(ten_dang_nhap="nhanvien", mat_khau="456", ho_ten="Nhân viên", vai_tro="editor", dang_dung=True))
+        phien.commit()
+
+    doi_ten = may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "admin", "mat_khau": "123"})
+    assert doi_ten.status_code == 200 and doi_ten.json()["ho_ten"] == "Admin DB"
+    nv = may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "nhanvien", "mat_khau": "456"})
+    assert nv.status_code == 200 and nv.json()["vai_tro"] == "editor"
+
+    with PhienLamViec() as phien:
+        tk_nv = phien.scalar(select(TaiKhoanAdmin).where(TaiKhoanAdmin.ten_dang_nhap == "nhanvien"))
+        tk_nv.dang_dung = False
+        phien.commit()
+    assert may_khach.post("/api/admin/dang-nhap", json={"ten_dang_nhap": "nhanvien", "mat_khau": "456"}).status_code == 401
 
 
 def test_dashboard_dem_dung(may_khach, tieu_de_admin):
@@ -169,11 +195,11 @@ def test_admin_sua_diem_tang_phien_ban_va_canh_bao_chong_vung(may_khach, tieu_de
 
 
 def test_admin_noi_dung_thieu_ban_dich_va_ban_nhap_khong_hien_cho_khach(may_khach, tieu_de_admin):
-    xoa_noi_dung("ben-thanh", ["es", "ko", "zh", "ru", "ja"])
+    xoa_noi_dung("ben-thanh", ["es", "ko", "zh", "ru", "ja", "fr"])
     diem_id = next(d["id"] for d in may_khach.get("/api/admin/diem", headers=tieu_de_admin).json()["du_lieu"]
                    if d["slug"] == "ben-thanh")
     xem = may_khach.get(f"/api/admin/diem/{diem_id}/noi-dung", headers=tieu_de_admin).json()
-    assert {n["ma_ngon_ngu"] for n in xem["noi_dung"] if n["thieu"]} == {"es", "ko", "zh", "ru", "ja"}
+    assert {n["ma_ngon_ngu"] for n in xem["noi_dung"] if n["thieu"]} == {"es", "ko", "zh", "ru", "ja", "fr"}
     luu = may_khach.put(f"/api/admin/diem/{diem_id}/noi-dung/es", headers=tieu_de_admin, json={
         "tieu_de": "Mercado Ben Thanh", "noi_dung": "Un símbolo de la ciudad.", "trang_thai": "nhap"})
     assert luu.status_code == 200
@@ -226,7 +252,7 @@ def test_khong_xoa_duoc_diem_con_noi_dung(may_khach):
     with PhienLamViec() as phien:
         diem = phien.scalar(select(DiemThamQuan).where(DiemThamQuan.slug == "ben-thanh"))
         so_noi_dung = phien.scalar(select(func.count(NoiDungDiem.id)).where(NoiDungDiem.diem_id == diem.id))
-        assert so_noi_dung == 7
+        assert so_noi_dung == 8
         # xóa điểm khi còn nội dung phải bị chặn, kể cả khi xóa bằng lệnh DELETE thẳng vào bảng
         with pytest.raises(IntegrityError):
             phien.execute(delete(DiemThamQuan).where(DiemThamQuan.id == diem.id))
@@ -288,6 +314,7 @@ def test_dich_giong_noi_tu_phat_hien_ngon_ngu_va_dich(may_khach, monkeypatch):
     assert dich.nhan_dien_ngon_ngu_van_ban("你好") == "zh"
     assert dich.nhan_dien_ngon_ngu_van_ban("こんにちは") == "ja"
     assert dich.nhan_dien_ngon_ngu_van_ban("東京に行きます") == "ja"
+    assert dich.nhan_dien_ngon_ngu_van_ban("Le théâtre français") == "fr"
     assert dich.nhan_dien_ngon_ngu_van_ban("Привет") == "ru"
     giu_nguyen = may_khach.post("/api/dich-giong-noi", data={"van_ban_goc": "Привет", "ngon_ngu_dich": "ru"}).json()
     assert giu_nguyen == {"ngon_ngu_nguon": "ru", "van_ban_goc": "Привет", "ban_dich": "Привет"}

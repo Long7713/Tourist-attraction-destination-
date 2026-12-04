@@ -1,4 +1,4 @@
-"""Nội dung thuyết minh mẫu của 6 điểm ở đủ 7 ngôn ngữ: slug -> mã ngôn ngữ -> (tiêu đề, mô tả ngắn, nội dung).
+"""Nội dung thuyết minh mẫu của 6 điểm ở đủ 8 ngôn ngữ: slug -> mã ngôn ngữ -> (tiêu đề, mô tả ngắn, nội dung).
 
 Bản dịch do AI soạn từ nội dung tiếng Việt, nên nhờ người thông thạo từng ngôn ngữ xem lại trước khi dùng thật
 (sửa trực tiếp trong trang admin, mục Nội dung thuyết minh).
@@ -20,6 +20,8 @@ NOI_DUNG_MAU = {
                "Рынок Бентхань был построен в 1914 году и стал символом Хошимина. Здесь продают самые разные товары и местные блюда."),
         "ja": ("ベンタイン市場", "サイゴン中心部で100年以上の歴史を誇る象徴。",
                "ベンタイン市場は1914年に完成し、ホーチミン市の象徴としてさまざまな商品や地元グルメが揃う場所です。"),
+        "fr": ("Marché Ben Thanh", "Un symbole plus que centenaire au cœur de Saïgon.",
+               "Achevé en 1914, le marché Ben Thanh est un emblème de Hô-Chi-Minh-Ville où l'on trouve toutes sortes de produits et de spécialités locales."),
     },
     "independence-palace": {
         "vi": ("Dinh Độc Lập", "Dấu ấn lịch sử và kiến trúc hiện đại độc đáo.",
@@ -36,6 +38,8 @@ NOI_DUNG_MAU = {
                "Во Дворце Независимости 30 апреля 1975 года произошли исторические события, ознаменовавшие объединение Вьетнама."),
         "ja": ("統一会堂", "歴史の足跡と個性的なモダニズム建築が残る場所。",
                "統一会堂は1975年4月30日の歴史的出来事の舞台となり、ベトナム統一の節目となった場所です。"),
+        "fr": ("Palais de la Réunification", "Un haut lieu historique à l'architecture moderniste singulière.",
+               "Le Palais de la Réunification fut le théâtre des événements historiques du 30 avril 1975, marquant la réunification du Vietnam."),
     },
     "notre-dame": {
         "vi": ("Nhà thờ Đức Bà", "Công trình kiến trúc Pháp giữa trung tâm thành phố.",
@@ -52,6 +56,8 @@ NOI_DUNG_MAU = {
                "Собор Нотр-Дам строили с 1863 по 1880 год. У него две колокольни высотой 58 метров, а весь кирпич привезли из Франции."),
         "ja": ("サイゴン大教会（聖母マリア教会）", "街の中心に佇むフランス様式の建築物。",
                "サイゴン大教会は1863年から1880年にかけて建てられ、高さ58メートルの2本の鐘楼とフランスから輸入されたレンガで造られています。"),
+        "fr": ("Cathédrale Notre-Dame", "Un édifice d'architecture française au cœur de la ville.",
+               "Construite entre 1863 et 1880, la cathédrale Notre-Dame possède deux clochers hauts de 58 mètres et des briques entièrement importées de France."),
     },
     "central-post": {
         "vi": ("Bưu điện Trung tâm", "Một trong những bưu điện đẹp nhất thế giới.",
@@ -68,6 +74,8 @@ NOI_DUNG_MAU = {
                "Центральный почтамт построен в конце XIX века в классическом французском стиле и работает до сих пор."),
         "ja": ("サイゴン中央郵便局", "世界で最も美しい郵便局のひとつ。",
                "中央郵便局は19世紀末に古典的なフランス様式で建てられ、現在も郵便局として営業を続けています。"),
+        "fr": ("Poste centrale de Saïgon", "L'un des plus beaux bureaux de poste au monde.",
+               "Construite à la fin du XIXe siècle dans un style classique français, la Poste centrale est toujours en activité aujourd'hui."),
     },
     "opera-house": {
         "vi": ("Nhà hát Thành phố", "Viên ngọc kiến trúc hơn một thế kỷ tuổi.",
@@ -84,6 +92,8 @@ NOI_DUNG_MAU = {
                "Сайгонский оперный театр открылся в 1900 году в стиле французской «Прекрасной эпохи» и до сих пор принимает множество спектаклей."),
         "ja": ("市民劇場（サイゴン・オペラハウス）", "1世紀以上の歴史を持つ建築の宝石。",
                "市民劇場は1900年にフランスのベル・エポック様式で開館し、現在も数多くの芸術公演が開催されています。"),
+        "fr": ("Opéra de Saïgon", "Un joyau architectural de plus d'un siècle.",
+               "Inauguré en 1900 dans le style français de la Belle Époque, l'Opéra de Saïgon accueille aujourd'hui encore de nombreux spectacles."),
     },
     "nguyen-hue": {
         "vi": ("Phố đi bộ Nguyễn Huệ", "Không gian văn hóa sôi động của thành phố.",
@@ -100,5 +110,7 @@ NOI_DUNG_MAU = {
                "Пешеходная улица Нгуен Хюэ соединяет здание мэрии с набережной Бать Данг, здесь проходят многие фестивали и городские события."),
         "ja": ("グエンフエ通り（歩行者天国）", "街の活気あふれる文化空間。",
                "グエンフエ歩行者通りは市人民委員会庁舎とバクダン船着場を結び、多くの祭りや市民イベントが開かれる場所です。"),
+        "fr": ("Rue piétonne Nguyen Hue", "L'espace culturel animé de la ville.",
+               "La rue piétonne Nguyen Hue relie l'Hôtel de ville au quai Bach Dang et accueille de nombreux festivals et événements publics."),
     },
 }

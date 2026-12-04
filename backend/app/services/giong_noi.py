@@ -13,6 +13,7 @@ GIONG_DOC = {
     "zh": "zh-CN-XiaoxiaoNeural",
     "ru": "ru-RU-SvetlanaNeural",
     "ja": "ja-JP-NanamiNeural",
+    "fr": "fr-FR-DeniseNeural",
 }
 
 
